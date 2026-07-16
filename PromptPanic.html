@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PromptPanic - The Interactive Chaos Game</title>
+
+    <style>
+        body {
+            background-color: #0c0c0c;
+            color: #00ff33;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 40px;
+            max-width: 700px;
+            margin: auto;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #ff0055;
+            text-align: center;
+            border-bottom: 2px dashed #ff0055;
+            padding-bottom: 10px;
+        }
+        .story-text {
+            font-size: 18px;
+            margin-bottom: 30px;
+            min-height: 100px;
+        }
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        button {
+            background-color: #1a1a1a;
+            color: #00ff33;
+            border: 2px solid #00ff33;
+            padding: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        button:hover {
+            background-color: #00ff33;
+            color: #0c0c0c;
+            font-weight: bold;
+        }
+        .stats {
+            margin-top: 40px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚨 THE WORST MORNING EVER 🚨</h1>
+    
+    <div class="story-text" id="story">
+        Your alarm clock screams at 7:30 AM. You have a massive exam/job interview in exactly 30 minutes. Your phone battery is at 1%. What is your opening move?
+    </div>
+
+    <div class="choices" id="choices">
+        <!-- Choices will be injected here by JavaScript -->
+    </div>
+
+    <div class="stats">
+        Current Status: <span id="status" style="color: #ffaa00;">Panic Level Critical</span>
+    </div>
+
+    <script>
+        const storyNode = document.getElementById('story');
+        const choicesContainer = document.getElementById('choices');
+        const statusNode = document.getElementById('status');
+
+        const gameData = {
+            start: {
+                text: "Your alarm clock screams at 7:30 AM. You have a massive exam/job interview in exactly 30 minutes. Your phone battery is at 1%. What is your opening move?",
+                status: "Panic Level Critical",
+                options: [
+                    { text: "Smash the snooze button and accept defeat.", next: "snooze" },
+                    { text: "Leap out of bed, completely forgetting you are tangled in the sheets.", next: "tangled" },
+                    { text: "Sprint straight to the bathroom naked.", next: "bathroom" }
+                ]
+            },
+            snooze: {
+                text: "You wake up at 11:45 AM. You missed the interview. Your phone is dead. Your cat is staring at you with pure judgment. You have failed, but at least you got 4 hours of terrible sleep.",
+                status: "Unemployed but Rested (GAME OVER)",
+                options: [{ text: "Try again with better reflexes", next: "start" }]
+            },
+            tangled: {
+                text: "CRASH! You hit the floor face-first. You lost 1 tooth, but gained 5 seconds of adrenaline. You crawl into the kitchen covered in dust rabbits. You need fuel.",
+                status: "Bleeding but determined",
+                options: [
+                    { text: "Eat dry cereal directly out of the box like a feral beast.", next: "feral" },
+                    { text: "Drink yesterday's cold, crusty coffee from the mug left on the counter.", next: "coffee" }
+                ]
+            },
+            bathroom: {
+                text: "You burst into the bathroom. You grab the toothbrush, but in your panic, you accidentally squirt a massive glob of intense icy-hot muscle rub onto it instead of toothpaste. You shove it in your mouth.",
+                status: "Mouth is on absolute fire",
+                options: [
+                    { text: "Swallow it to assert dominance over your own body.", next: "swallow" },
+                    { text: "Wash it out with toilet water because the sink tap handles are stuck.", next: "toilet" }
+                ]
+            },
+            feral: {
+                text: "The dry cereal scratches your throat. You choke violently, coughing up a cloud of dust. You look at the clock: 7:48 AM. You throw on random clothes. One shoe is a boot, the other is a slipper. You run outside.",
+                status: "Looking completely insane",
+                options: [{ text: "Sprint toward the bus stop", next: "bus" }]
+            },
+            coffee: {
+                text: "The stale coffee activates your nervous system instantly. You can now see through time. You teleport into your clothes, slide down the banister, and burst through the front door.",
+                status: "Caffeinated God Mode",
+                options: [{ text: "Sprint toward the bus stop", next: "bus" }]
+            },
+            swallow: {
+                text: "Your stomach lining instantly disintegrates. You see visions of the afterlife. You are rushed to the hospital. You missed the interview, but the doctors say your internal organs have never smelled more like minty fresh wintergreen.",
+                status: "Hospitalized but minty (GAME OVER)",
+                options: [{ text: "Respawn in bed", next: "start" }]
+            },
+            toilet: {
+                text: "Why did you do that? Seriously, why? You sit on the bathroom floor weeping. The interview is forgotten. Your dignity is gone. Go wash your face with actual clean water and think about your choices.",
+                status: "Regret (GAME OVER)",
+                options: [{ text: "Restart and choose cleanliness", next: "start" }]
+            },
+            bus: {
+                text: "You see the bus pulling away! You run like the wind. Your slipper flies off and hits a pigeon. You dive through the closing doors of the bus just in time. Everyone is staring at your mismatched clothes. You made it to the city center!",
+                status: "Smelly but moving",
+                options: [
+                    { text: "Walk into the interview room soaked in sweat and looking wild.", next: "win" }
+                ]
+            },
+            win: {
+                text: "You burst through the office doors at 7:59 AM. The boss looks at your bare feet, your wild eyes, and your dust-covered shirt. He says: 'I like your energy. You look completely unhinged. You're hired as our new Lead Creative Director.' YOU WON THE DAY!",
+                status: "VICTORY: CEO OF CHAOS",
+                options: [{ text: "Play this chaotic mess again", next: "start" }]
+            }
+        };
+
+        function renderNode(nodeKey) {
+            const data = gameData[nodeKey];
+            storyNode.innerText = data.text;
+            statusNode.innerText = data.status;
+            choicesContainer.innerHTML = '';
+
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.innerText = opt.text;
+                btn.onclick = () => renderNode(opt.next);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        // Start the game initially
+        renderNode('start');
+    </script>
+</body>
+</html>
